@@ -18,7 +18,7 @@ make clean
 
 ## Aktualny stan
 - [x] Wczytywanie i walidacja parametrów, obsługa błędów, log w `metro.log`
-- [ ] Pamięć dzielona i semafory, usuwanie zasobów
+- [x] Pamięć dzielona i semafory, usuwanie zasobów
 - [ ] Kasa i pasażerowie (`fork`/`exec`, kolejka komunikatów)
 - [ ] Maszynista i pociągi
 - [ ] VIP i dzieci z opiekunem
@@ -30,3 +30,4 @@ make clean
 |---|---|
 | `main.cpp` | zawiadowca (proces główny) |
 | `common.hpp`, `common.cpp` | błędy, walidacja, logowanie |
+| `ipc.hpp`, `ipc.cpp` | mechanizmy IPC |
