@@ -20,7 +20,7 @@ make clean
 - [x] Wczytywanie i walidacja parametrów, obsługa błędów, log w `metro.log`
 - [x] Pamięć dzielona i semafory, usuwanie zasobów
 - [x] Kasa i pasażerowie (`fork`/`exec`, kolejka komunikatów)
-- [ ] Maszynista i pociągi
+- [x] Maszynista: trzy wejścia, limity P i R, odjazd co T
 - [ ] VIP i dzieci z opiekunem
 - [ ] Sygnały zawiadowcy
 - [ ] Testy i raport
@@ -33,3 +33,4 @@ make clean
 | `ipc.hpp`, `ipc.cpp` | mechanizmy IPC |
 | `kasa.cpp` | sprzedaż biletów |
 | `pasazer.cpp` | proces pasażera |
+| `maszynista.cpp` | odjazdy pociągów |
