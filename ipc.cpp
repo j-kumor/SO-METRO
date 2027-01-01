@@ -17,6 +17,10 @@ void ipcCreate() {
     semId = check(semget(key('S'), SEM_COUNT, IPC_CREAT | IPC_EXCL | 0600), "semget");
     check(semctl(semId, SEM_MUTEX, SETVAL, 1), "semctl");
     check(semctl(semId, SEM_KASA, SETVAL, KASA_LIMIT), "semctl");
+    check(semctl(semId, SEM_DOOR, SETVAL, 2), "semctl");
+    check(semctl(semId, SEM_BIKE_DOOR, SETVAL, 1), "semctl");
+    check(semctl(semId, SEM_CLOSED, SETVAL, 1), "semctl");
+    check(semctl(semId, SEM_INSIDE, SETVAL, 0), "semctl");
     msgId = check(msgget(key('Q'), IPC_CREAT | IPC_EXCL | 0600), "msgget");
 }
 
@@ -55,4 +59,35 @@ Msg msgReceive(long type) {
     while (msgrcv(msgId, &m, sizeof(Msg) - sizeof(long), type, 0) == -1)
         if (errno != EINTR) check(-1, "msgrcv");
     return m;
+}
+
+static void run(sembuf *ops, size_t n) {
+    while (semop(semId, ops, n) == -1)
+        if (errno != EINTR) check(-1, "semop");
+}
+
+void enterDoor(bool bike) {
+    unsigned short door = bike ? SEM_BIKE_DOOR : SEM_DOOR;
+    // Wszystko naraz: nikt nie trzyma wejscia, czekajac na miejsce
+    sembuf ops[] = {{SEM_CLOSED, 0, 0}, {SEM_SEATS, -1, 0}, {door, -1, SEM_UNDO},
+                    {SEM_INSIDE, 1, SEM_UNDO}, {SEM_BIKES, -1, 0}};
+    run(ops, bike ? 5 : 4);
+}
+
+void leaveDoor(bool bike) {
+    unsigned short door = bike ? SEM_BIKE_DOOR : SEM_DOOR;
+    sembuf ops[] = {{door, 1, SEM_UNDO}, {SEM_INSIDE, -1, SEM_UNDO}};
+    run(ops, 2);
+}
+
+void closeDoors() {
+    sembuf close{SEM_CLOSED, 1, 0}, empty{SEM_INSIDE, 0, 0};
+    run(&close, 1);
+    run(&empty, 1);   // czekamy, az wejscia beda puste
+}
+
+void openTrain(int P, int R) {
+    check(semctl(semId, SEM_SEATS, SETVAL, P), "semctl");
+    check(semctl(semId, SEM_BIKES, SETVAL, R), "semctl");
+    check(semctl(semId, SEM_CLOSED, SETVAL, 0), "semctl");
 }
