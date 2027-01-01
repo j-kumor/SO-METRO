@@ -42,6 +42,7 @@ int main() {
     *st = {N, P, R, T, 0, 0};
 
     pid_t kasa = spawn("./kasa");
+    pid_t driver = spawn("./maszynista");
     std::set<pid_t> passengers;
     for (int i = 0; i < count && !stop; i++) {
         pid_t pid = spawn("./pasazer");
@@ -58,7 +59,18 @@ int main() {
             break;
         }
         if (done == kasa) { kasa = -1; stop = 1; }
+        if (done == driver) { driver = -1; stop = 1; }
         passengers.erase(done);
+    }
+
+    if (driver > 0) {
+        if (stop) kill(driver, SIGTERM);
+        else {                            // maszynista odprawi ostatni pociag
+            semChange(SEM_MUTEX, -1);
+            st->finished = 1;
+            semChange(SEM_MUTEX, 1);
+        }
+        while (waitpid(driver, nullptr, 0) == -1 && errno == EINTR) {}
     }
 
     if (kasa > 0) {
